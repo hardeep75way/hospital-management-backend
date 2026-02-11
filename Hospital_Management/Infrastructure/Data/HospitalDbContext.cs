@@ -53,6 +53,8 @@ public class HospitalDbContext : DbContext
             entity.HasKey(e => e.Id);
             entity.Property(e => e.Name).IsRequired().HasMaxLength(200);
             entity.Property(e => e.Specialization).IsRequired().HasMaxLength(100);
+            entity.Property(e => e.DepartmentId).IsRequired();
+            entity.Property(e => e.UserId).IsRequired();
             entity.Property(e => e.CreatedBy).IsRequired().HasMaxLength(200);
             entity.Property(e => e.UpdatedBy).HasMaxLength(200);
 
@@ -61,8 +63,14 @@ public class HospitalDbContext : DbContext
                 .HasForeignKey(d => d.DepartmentId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            entity.HasOne(d => d.User)
+                .WithMany()
+                .HasForeignKey(d => d.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
             entity.HasIndex(e => e.DepartmentId);
             entity.HasIndex(e => e.Specialization);
+            entity.HasIndex(e => e.UserId).IsUnique();
         });
     }
 

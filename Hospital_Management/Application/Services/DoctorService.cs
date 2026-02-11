@@ -2,6 +2,10 @@ using Hospital_Management.Application.DTOs;
 using Hospital_Management.Application.Interfaces;
 using Hospital_Management.Application.Mappers;
 using Hospital_Management.Application.Validators;
+using Hospital_Management.Domain.Entities;
+using Hospital_Management.Domain.Enums;
+using Hospital_Management.Helpers;
+using Hospital_Management.Infrastructure.Data;
 using Hospital_Management.Infrastructure.Repositories;
 
 namespace Hospital_Management.Application.Services;
@@ -10,18 +14,24 @@ public class DoctorService : IDoctorService
 {
     private readonly IDoctorRepository _doctorRepository;
     private readonly IDepartmentRepository _departmentRepository;
+    private readonly IUserRepository _userRepository;
     private readonly IExcelService _excelService;
+    private readonly HospitalDbContext _context;
     private readonly ILogger<DoctorService> _logger;
 
     public DoctorService(
         IDoctorRepository doctorRepository,
         IDepartmentRepository departmentRepository,
+        IUserRepository userRepository,
         IExcelService excelService,
+        HospitalDbContext context,
         ILogger<DoctorService> logger)
     {
         _doctorRepository = doctorRepository;
         _departmentRepository = departmentRepository;
+        _userRepository = userRepository;
         _excelService = excelService;
+        _context = context;
         _logger = logger;
     }
 
@@ -31,26 +41,49 @@ public class DoctorService : IDoctorService
         if (!validationResult.IsValid)
         {
             _logger.LogWarning("Doctor creation validation failed: {Error}", validationResult.ErrorMessage);
-            throw new Exception(validationResult.ErrorMessage);
+            throw new BusinessException(validationResult.ErrorMessage);
         }
+
+        await _departmentRepository.GetByIdAsync(request.DepartmentId);
+
+        bool emailExists = await _userRepository.EmailExistsAsync(request.Email);
+        if (emailExists)
+        {
+            _logger.LogWarning("Doctor creation failed: Email {Email} already exists", request.Email);
+            throw new BusinessException("Email already exists");
+        }
+
+        await using var transaction = await _context.Database.BeginTransactionAsync();
 
         try
         {
-            await _departmentRepository.GetByIdAsync(request.DepartmentId);
+            var user = new User
+            {
+                Id = Guid.NewGuid(),
+                Name = request.Name,
+                Email = request.Email,
+                PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password),
+                Role = UserRole.Doctor
+            };
+
+            await _context.Users.AddAsync(user);
+
+            var doctor = DoctorMapper.ToEntity(request, user.Id);
+            await _context.Doctors.AddAsync(doctor);
+
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
+
+            _logger.LogInformation("Doctor created: {DoctorId}", doctor.Id);
+
+            var savedDoctor = await _doctorRepository.GetByIdWithDepartmentAsync(doctor.Id);
+            return DoctorMapper.ToResponseDto(savedDoctor);
         }
-        catch (KeyNotFoundException)
+        catch
         {
-            _logger.LogWarning("Department {DepartmentId} not found", request.DepartmentId);
-            throw new Exception($"Department with ID {request.DepartmentId} not found");
+            await transaction.RollbackAsync();
+            throw;
         }
-
-        var doctor = DoctorMapper.ToEntity(request);
-        await _doctorRepository.AddAsync(doctor);
-
-        _logger.LogInformation("Doctor created: {DoctorId}", doctor.Id);
-
-        var savedDoctor = await _doctorRepository.GetByIdWithDepartmentAsync(doctor.Id);
-        return DoctorMapper.ToResponseDto(savedDoctor);
     }
 
     public async Task<DoctorResponseDto> GetDoctorByIdAsync(Guid id)
@@ -71,18 +104,10 @@ public class DoctorService : IDoctorService
         if (!validationResult.IsValid)
         {
             _logger.LogWarning("Doctor update validation failed: {Error}", validationResult.ErrorMessage);
-            throw new Exception(validationResult.ErrorMessage);
+            throw new BusinessException(validationResult.ErrorMessage);
         }
 
-        try
-        {
-            await _departmentRepository.GetByIdAsync(request.DepartmentId);
-        }
-        catch (KeyNotFoundException)
-        {
-            _logger.LogWarning("Department {DepartmentId} not found", request.DepartmentId);
-            throw new Exception($"Department with ID {request.DepartmentId} not found");
-        }
+        await _departmentRepository.GetByIdAsync(request.DepartmentId);
 
         var doctor = await _doctorRepository.GetByIdAsync(id);
         DoctorMapper.UpdateEntity(doctor, request);

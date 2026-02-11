@@ -1,6 +1,9 @@
 using Hospital_Management.Application.DTOs;
 using Hospital_Management.Application.Interfaces;
 using Hospital_Management.Application.Validators;
+using Hospital_Management.Domain.Entities;
+using Hospital_Management.Domain.Enums;
+using Hospital_Management.Infrastructure.Data;
 using Hospital_Management.Infrastructure.Repositories;
 using OfficeOpenXml;
 
@@ -8,17 +11,20 @@ namespace Hospital_Management.Application.Services;
 
 public class ExcelService : IExcelService
 {
-    private readonly IDoctorRepository _doctorRepository;
     private readonly IDepartmentRepository _departmentRepository;
+    private readonly IUserRepository _userRepository;
+    private readonly HospitalDbContext _context;
     private readonly ILogger<ExcelService> _logger;
 
     public ExcelService(
-        IDoctorRepository doctorRepository,
         IDepartmentRepository departmentRepository,
+        IUserRepository userRepository,
+        HospitalDbContext context,
         ILogger<ExcelService> logger)
     {
-        _doctorRepository = doctorRepository;
         _departmentRepository = departmentRepository;
+        _userRepository = userRepository;
+        _context = context;
         _logger = logger;
         
         ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
@@ -47,12 +53,27 @@ public class ExcelService : IExcelService
             var headerRow = worksheet.Cells[1, 1].Value;
             if (headerRow == null || headerRow.ToString() != "Name")
             {
-                errors.Add("Invalid header format. Expected columns: Name, Specialization, DepartmentName");
+                errors.Add("Invalid header format. Expected columns: Name, Email, Password, Specialization, DepartmentName");
                 result.Errors = errors;
                 result.TotalRows = 0;
                 result.SuccessCount = 0;
                 result.FailureCount = 0;
                 return result;
+            }
+
+            var expectedHeaders = new[] { "Name", "Email", "Password", "Specialization", "DepartmentName" };
+            for (int col = 1; col <= expectedHeaders.Length; col++)
+            {
+                var headerValue = worksheet.Cells[1, col].Value?.ToString();
+                if (!string.Equals(headerValue, expectedHeaders[col - 1], StringComparison.Ordinal))
+                {
+                    errors.Add("Invalid header format. Expected columns: Name, Email, Password, Specialization, DepartmentName");
+                    result.Errors = errors;
+                    result.TotalRows = 0;
+                    result.SuccessCount = 0;
+                    result.FailureCount = 0;
+                    return result;
+                }
             }
 
             for (int row = 2; row <= rowCount; row++)
@@ -62,10 +83,12 @@ public class ExcelService : IExcelService
                 try
                 {
                     var name = worksheet.Cells[row, 1].Value;
-                    var specialization = worksheet.Cells[row, 2].Value;
-                    var departmentName = worksheet.Cells[row, 3].Value;
+                    var email = worksheet.Cells[row, 2].Value;
+                    var password = worksheet.Cells[row, 3].Value;
+                    var specialization = worksheet.Cells[row, 4].Value;
+                    var departmentName = worksheet.Cells[row, 5].Value;
 
-                    if (name == null || specialization == null || departmentName == null)
+                    if (name == null || email == null || password == null || specialization == null || departmentName == null)
                     {
                         errors.Add($"Row {row}: Missing required fields");
                         continue;
@@ -74,6 +97,8 @@ public class ExcelService : IExcelService
                     var doctorDto = new CreateDoctorRequestDto
                     {
                         Name = name.ToString(),
+                        Email = email.ToString(),
+                        Password = password.ToString(),
                         Specialization = specialization.ToString(),
                         DepartmentId = Guid.Empty
                     };
@@ -98,11 +123,43 @@ public class ExcelService : IExcelService
 
                     doctorDto.DepartmentId = department.Id;
 
-                    var doctor = Application.Mappers.DoctorMapper.ToEntity(doctorDto);
-                    await _doctorRepository.AddAsync(doctor);
+                    bool emailExists = await _userRepository.EmailExistsAsync(doctorDto.Email);
+                    if (emailExists)
+                    {
+                        errors.Add($"Row {row}: Email '{doctorDto.Email}' already exists");
+                        continue;
+                    }
+
+                    await using var transaction = await _context.Database.BeginTransactionAsync();
+                    try
+                    {
+                        var user = new User
+                        {
+                            Id = Guid.NewGuid(),
+                            Name = doctorDto.Name,
+                            Email = doctorDto.Email,
+                            PasswordHash = BCrypt.Net.BCrypt.HashPassword(doctorDto.Password),
+                            Role = UserRole.Doctor
+                        };
+
+                        await _context.Users.AddAsync(user);
+
+                        var doctor = Application.Mappers.DoctorMapper.ToEntity(doctorDto, user.Id);
+                        await _context.Doctors.AddAsync(doctor);
+
+                        await _context.SaveChangesAsync();
+                        await transaction.CommitAsync();
+
+                        successCount++;
+                        _logger.LogInformation("Doctor imported from Excel: {DoctorId}", doctor.Id);
+                    }
+                    catch (Exception ex)
+                    {
+                        await transaction.RollbackAsync();
+                        errors.Add($"Row {row}: {ex.Message}");
+                        _logger.LogError(ex, "Error processing row {Row}", row);
+                    }
                     
-                    successCount++;
-                    _logger.LogInformation("Doctor imported from Excel: {DoctorId}", doctor.Id);
                 }
                 catch (Exception ex)
                 {

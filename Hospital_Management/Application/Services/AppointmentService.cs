@@ -3,6 +3,7 @@ using Hospital_Management.Application.Interfaces;
 using Hospital_Management.Application.Mappers;
 using Hospital_Management.Application.Validators;
 using Hospital_Management.Domain.Enums;
+using Hospital_Management.Helpers;
 using Hospital_Management.Infrastructure.Repositories;
 
 namespace Hospital_Management.Application.Services;
@@ -35,7 +36,7 @@ public class AppointmentService : IAppointmentService
         if (!validationResult.IsValid)
         {
             _logger.LogWarning("Appointment booking validation failed: {Error}", validationResult.ErrorMessage);
-            throw new Exception(validationResult.ErrorMessage);
+            throw new BusinessException(validationResult.ErrorMessage);
         }
 
         try
@@ -45,7 +46,7 @@ public class AppointmentService : IAppointmentService
         catch (KeyNotFoundException)
         {
             _logger.LogWarning("Doctor {DoctorId} not found", request.DoctorId);
-            throw new Exception($"Doctor with ID {request.DoctorId} not found");
+            throw;
         }
 
         try
@@ -55,7 +56,7 @@ public class AppointmentService : IAppointmentService
         catch (KeyNotFoundException)
         {
             _logger.LogWarning("Patient {PatientId} not found", request.PatientId);
-            throw new Exception($"Patient with ID {request.PatientId} not found");
+            throw;
         }
 
         try
@@ -65,14 +66,14 @@ public class AppointmentService : IAppointmentService
         catch (KeyNotFoundException)
         {
             _logger.LogWarning("Department {DepartmentId} not found", request.DepartmentId);
-            throw new Exception($"Department with ID {request.DepartmentId} not found");
+            throw;
         }
 
         bool hasConflict = await _appointmentRepository.HasConflictAsync(request.DoctorId, request.AppointmentDateTime);
         if (hasConflict)
         {
             _logger.LogWarning("Double booking attempt for Doctor {DoctorId} at {DateTime}", request.DoctorId, request.AppointmentDateTime);
-            throw new Exception($"Doctor already has an appointment at {request.AppointmentDateTime}");
+            throw new BusinessException($"Doctor already has an appointment at {request.AppointmentDateTime}");
         }
 
         var appointment = AppointmentMapper.ToEntity(request);
@@ -106,5 +107,21 @@ public class AppointmentService : IAppointmentService
     {
         var appointments = await _appointmentRepository.GetByDoctorAndStatusAsync(doctorId, status);
         return AppointmentMapper.ToResponseDtoList(appointments);
+    }
+
+    public async Task<AppointmentResponseDto> UpdateAppointmentStatusAsync(Guid appointmentId, Guid doctorId, AppointmentStatus status)
+    {
+        var appointment = await _appointmentRepository.GetByIdAsync(appointmentId);
+        if (appointment.DoctorId != doctorId)
+        {
+            _logger.LogWarning("Doctor {DoctorId} tried to update appointment {AppointmentId} not assigned to them", doctorId, appointmentId);
+            throw new Exception("Unauthorized appointment access");
+        }
+
+        appointment.Status = status;
+        await _appointmentRepository.UpdateAsync(appointment);
+
+        var savedAppointment = await _appointmentRepository.GetByIdWithDetailsAsync(appointmentId);
+        return AppointmentMapper.ToResponseDto(savedAppointment);
     }
 }

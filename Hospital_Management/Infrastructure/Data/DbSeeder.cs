@@ -11,22 +11,13 @@ public static class DbSeeder
         using var scope = services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<HospitalDbContext>();
 
-        var hasUsers = await context.Users.AnyAsync();
         var hasDepartments = await context.Departments.AnyAsync();
         var hasDoctors = await context.Doctors.AnyAsync();
         var hasPatients = await context.Patients.AnyAsync();
         var hasAppointments = await context.Appointments.AnyAsync();
 
-        User? adminUser = null;
-        User? patientUser = null;
-        Department? cardiology = null;
-        Department? pediatrics = null;
-        Department? orthopedics = null;
-        Doctor? doctorA = null;
-        Doctor? doctorB = null;
-        Patient? patient = null;
-
-        if (!hasUsers)
+        var adminUser = await context.Users.FirstOrDefaultAsync(u => u.Email == "admin@hospital.local");
+        if (adminUser == null)
         {
             adminUser = new User
             {
@@ -37,6 +28,12 @@ public static class DbSeeder
                 Role = UserRole.Admin
             };
 
+            await context.Users.AddAsync(adminUser);
+        }
+
+        var patientUser = await context.Users.FirstOrDefaultAsync(u => u.Email == "jane.patient@hospital.local");
+        if (patientUser == null)
+        {
             patientUser = new User
             {
                 Id = Guid.NewGuid(),
@@ -46,24 +43,58 @@ public static class DbSeeder
                 Role = UserRole.Patient
             };
 
-            await context.Users.AddRangeAsync(adminUser, patientUser);
+            await context.Users.AddAsync(patientUser);
         }
+
+        var doctorUserA = await context.Users.FirstOrDefaultAsync(u => u.Email == "marcus.hale@hospital.local");
+        if (doctorUserA == null)
+        {
+            doctorUserA = new User
+            {
+                Id = Guid.NewGuid(),
+                Name = "Dr. Marcus Hale",
+                Email = "marcus.hale@hospital.local",
+                PasswordHash = BCrypt.Net.BCrypt.HashPassword("Doctor123!"),
+                Role = UserRole.Doctor
+            };
+
+            await context.Users.AddAsync(doctorUserA);
+        }
+
+        var doctorUserB = await context.Users.FirstOrDefaultAsync(u => u.Email == "priya.rao@hospital.local");
+        if (doctorUserB == null)
+        {
+            doctorUserB = new User
+            {
+                Id = Guid.NewGuid(),
+                Name = "Dr. Priya Rao",
+                Email = "priya.rao@hospital.local",
+                PasswordHash = BCrypt.Net.BCrypt.HashPassword("Doctor123!"),
+                Role = UserRole.Doctor
+            };
+
+            await context.Users.AddAsync(doctorUserB);
+        }
+
+        var cardiology = await context.Departments.FirstOrDefaultAsync(d => d.Name == "Cardiology");
+        var pediatrics = await context.Departments.FirstOrDefaultAsync(d => d.Name == "Pediatrics");
+        var orthopedics = await context.Departments.FirstOrDefaultAsync(d => d.Name == "Orthopedics");
 
         if (!hasDepartments)
         {
-            cardiology = new Department
+            cardiology ??= new Department
             {
                 Id = Guid.NewGuid(),
                 Name = "Cardiology",
                 Description = "Heart and vascular care"
             };
-            pediatrics = new Department
+            pediatrics ??= new Department
             {
                 Id = Guid.NewGuid(),
                 Name = "Pediatrics",
                 Description = "Child health services"
             };
-            orthopedics = new Department
+            orthopedics ??= new Department
             {
                 Id = Guid.NewGuid(),
                 Name = "Orthopedics",
@@ -73,26 +104,31 @@ public static class DbSeeder
             await context.Departments.AddRangeAsync(cardiology, pediatrics, orthopedics);
         }
 
-        if (!hasDoctors && cardiology != null && pediatrics != null)
+        Doctor? doctorA = null;
+        Doctor? doctorB = null;
+        if (!hasDoctors && cardiology != null && pediatrics != null && doctorUserA != null && doctorUserB != null)
         {
             doctorA = new Doctor
             {
                 Id = Guid.NewGuid(),
                 Name = "Dr. Marcus Hale",
                 Specialization = "Cardiology",
-                DepartmentId = cardiology.Id
+                DepartmentId = cardiology.Id,
+                UserId = doctorUserA.Id
             };
             doctorB = new Doctor
             {
                 Id = Guid.NewGuid(),
                 Name = "Dr. Priya Rao",
                 Specialization = "Pediatrics",
-                DepartmentId = pediatrics.Id
+                DepartmentId = pediatrics.Id,
+                UserId = doctorUserB.Id
             };
 
             await context.Doctors.AddRangeAsync(doctorA, doctorB);
         }
 
+        Patient? patient = null;
         if (!hasPatients && patientUser != null)
         {
             patient = new Patient

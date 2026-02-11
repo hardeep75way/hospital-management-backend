@@ -10,4 +10,5 @@ public interface IAppointmentService
     Task<List<AppointmentResponseDto>> GetDoctorAppointmentsAsync(Guid doctorId);
     Task<List<AppointmentResponseDto>> GetDoctorAppointmentsByDateAsync(Guid doctorId, DateTime date);
     Task<List<AppointmentResponseDto>> GetDoctorAppointmentsByStatusAsync(Guid doctorId, AppointmentStatus status);
+    Task<AppointmentResponseDto> UpdateAppointmentStatusAsync(Guid appointmentId, Guid doctorId, AppointmentStatus status);
 }

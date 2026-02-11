@@ -8,4 +8,5 @@ public interface IDoctorRepository : IRepository<Doctor>
     Task<IEnumerable<Doctor>> GetByDepartmentAsync(Guid departmentId);
     Task<Doctor> GetByIdWithDepartmentAsync(Guid id);
     Task<IEnumerable<Doctor>> GetAllWithDepartmentAsync();
+    Task<Doctor> GetByUserIdAsync(Guid userId);
 }

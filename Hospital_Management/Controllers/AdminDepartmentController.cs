@@ -18,6 +18,7 @@ public class AdminDepartmentController : ControllerBase
     }
 
     [HttpGet]
+    [AllowAnonymous]
     public async Task<IActionResult> GetAllDepartments()
     {
         var departments = await _departmentService.GetAllDepartmentsAsync();
@@ -25,6 +26,7 @@ public class AdminDepartmentController : ControllerBase
     }
 
     [HttpGet("{id}")]
+    [AllowAnonymous]
     public async Task<IActionResult> GetDepartmentById(Guid id)
     {
         var department = await _departmentService.GetDepartmentByIdAsync(id);

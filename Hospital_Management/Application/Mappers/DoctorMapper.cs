@@ -5,14 +5,15 @@ namespace Hospital_Management.Application.Mappers;
 
 public static class DoctorMapper
 {
-    public static Doctor ToEntity(CreateDoctorRequestDto dto)
+    public static Doctor ToEntity(CreateDoctorRequestDto dto, Guid userId)
     {
         return new Doctor
         {
             Id = Guid.NewGuid(),
             Name = dto.Name,
             Specialization = dto.Specialization,
-            DepartmentId = dto.DepartmentId
+            DepartmentId = dto.DepartmentId,
+            UserId = userId
         };
     }
 

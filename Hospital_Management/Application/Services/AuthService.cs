@@ -3,6 +3,8 @@ using Hospital_Management.Application.Interfaces;
 using Hospital_Management.Application.Mappers;
 using Hospital_Management.Application.Validators;
 using Hospital_Management.Domain.Entities;
+using Hospital_Management.Domain.Enums;
+using Hospital_Management.Helpers;
 using Hospital_Management.Infrastructure.Repositories;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
@@ -37,7 +39,7 @@ public class AuthService : IAuthService
         if (!validationResult.IsValid)
         {
             _logger.LogWarning("Login validation failed: {Error}", validationResult.ErrorMessage);
-            throw new Exception(validationResult.ErrorMessage);
+            throw new BusinessException(validationResult.ErrorMessage);
         }
 
         User user;
@@ -48,14 +50,14 @@ public class AuthService : IAuthService
         catch (KeyNotFoundException)
         {
             _logger.LogWarning("Login failed: User not found with email {Email}", request.Email);
-            throw new Exception("Invalid email or password");
+            throw new BusinessException("Invalid email or password");
         }
 
         bool isPasswordValid = BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash);
         if (!isPasswordValid)
         {
             _logger.LogWarning("Login failed: Invalid password for email {Email}", request.Email);
-            throw new Exception("Invalid email or password");
+            throw new BusinessException("Invalid email or password");
         }
 
         var token = GenerateJwtToken(user);
@@ -70,21 +72,39 @@ public class AuthService : IAuthService
         if (!validationResult.IsValid)
         {
             _logger.LogWarning("Registration validation failed: {Error}", validationResult.ErrorMessage);
-            throw new Exception(validationResult.ErrorMessage);
+            throw new BusinessException(validationResult.ErrorMessage);
+        }
+
+        if (request.Role != UserRole.Patient)
+        {
+            _logger.LogWarning("Registration blocked for non-patient role: {Role}", request.Role);
+            throw new BusinessException("Only patients can register");
         }
 
         bool emailExists = await _userRepository.EmailExistsAsync(request.Email);
         if (emailExists)
         {
             _logger.LogWarning("Registration failed: Email {Email} already exists", request.Email);
-            throw new Exception("Email already exists");
+            throw new BusinessException("Email already exists");
         }
 
+        request.Role = UserRole.Patient;
         var passwordHash = BCrypt.Net.BCrypt.HashPassword(request.Password);
         var user = UserMapper.ToEntity(request, passwordHash);
 
         await _userRepository.AddAsync(user);
         _logger.LogInformation("New user registered: {UserId}", user.Id);
+
+        var patient = new Patient
+        {
+            Id = Guid.NewGuid(),
+            Name = user.Name,
+            Email = user.Email,
+            UserId = user.Id
+        };
+
+        await _patientRepository.AddAsync(patient);
+        _logger.LogInformation("Patient profile created: {PatientId}", patient.Id);
 
         var token = GenerateJwtToken(user);
 

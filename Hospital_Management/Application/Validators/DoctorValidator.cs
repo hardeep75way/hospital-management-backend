@@ -28,6 +28,26 @@ public static class DoctorValidator
             return ValidationResult.Failure("Doctor name cannot exceed 200 characters");
         }
 
+        if (string.IsNullOrWhiteSpace(dto.Email))
+        {
+            return ValidationResult.Failure("Email is required");
+        }
+
+        if (!IsValidEmail(dto.Email))
+        {
+            return ValidationResult.Failure("Invalid email format");
+        }
+
+        if (string.IsNullOrWhiteSpace(dto.Password))
+        {
+            return ValidationResult.Failure("Password is required");
+        }
+
+        if (dto.Password.Length < 6)
+        {
+            return ValidationResult.Failure("Password must be at least 6 characters long");
+        }
+
         if (string.IsNullOrWhiteSpace(dto.Specialization))
         {
             return ValidationResult.Failure("Specialization is required");
@@ -79,5 +99,23 @@ public static class DoctorValidator
     public static List<string> GetValidSpecializations()
     {
         return new List<string>(ValidSpecializations);
+    }
+
+    private static bool IsValidEmail(string email)
+    {
+        if (string.IsNullOrWhiteSpace(email))
+        {
+            return false;
+        }
+
+        try
+        {
+            var addr = new System.Net.Mail.MailAddress(email);
+            return addr.Address == email;
+        }
+        catch
+        {
+            return false;
+        }
     }
 }

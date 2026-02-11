@@ -46,4 +46,18 @@ public class DoctorRepository : Repository<Doctor>, IDoctorRepository
             .Include(d => d.Department)
             .ToListAsync();
     }
+
+    public async Task<Doctor> GetByUserIdAsync(Guid userId)
+    {
+        var doctor = await _dbSet
+            .Include(d => d.Department)
+            .FirstOrDefaultAsync(d => d.UserId == userId);
+
+        if (doctor == null)
+        {
+            throw new KeyNotFoundException($"Doctor with UserId {userId} not found");
+        }
+
+        return doctor;
+    }
 }

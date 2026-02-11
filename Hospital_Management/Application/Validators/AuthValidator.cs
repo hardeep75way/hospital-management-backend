@@ -1,4 +1,5 @@
 using Hospital_Management.Application.DTOs;
+using Hospital_Management.Domain.Enums;
 
 namespace Hospital_Management.Application.Validators;
 
@@ -54,6 +55,11 @@ public static class AuthValidator
         if (dto.Password.Length < 6)
         {
             return ValidationResult.Failure("Password must be at least 6 characters long");
+        }
+
+        if (dto.Role != UserRole.Patient)
+        {
+            return ValidationResult.Failure("Only patients can register");
         }
 
         return ValidationResult.Success();

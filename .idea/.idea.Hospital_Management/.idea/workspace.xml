@@ -9,14 +9,24 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="89645fb5-c3fe-4507-9ebe-45cb0bf16fe3" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Hospital_Management.sln" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Hospital_Management/Hospital_Management.csproj" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Hospital_Management/Hospital_Management.http" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Hospital_Management/Program.cs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Hospital_Management/Properties/launchSettings.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Hospital_Management/appsettings.Development.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Hospital_Management/appsettings.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/.idea.Hospital_Management/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.Hospital_Management/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Hospital_Management/Application/DTOs/CreateDoctorRequestDto.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Hospital_Management/Application/DTOs/CreateDoctorRequestDto.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Hospital_Management/Application/DTOs/RegisterRequestDto.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Hospital_Management/Application/DTOs/RegisterRequestDto.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Hospital_Management/Application/Interfaces/Repositories/IDoctorRepository.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Hospital_Management/Application/Interfaces/Repositories/IDoctorRepository.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Hospital_Management/Application/Mappers/DoctorMapper.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Hospital_Management/Application/Mappers/DoctorMapper.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Hospital_Management/Application/Services/AuthService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Hospital_Management/Application/Services/AuthService.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Hospital_Management/Application/Services/DoctorService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Hospital_Management/Application/Services/DoctorService.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Hospital_Management/Application/Services/ExcelService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Hospital_Management/Application/Services/ExcelService.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Hospital_Management/Application/Validators/AuthValidator.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Hospital_Management/Application/Validators/AuthValidator.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Hospital_Management/Application/Validators/DoctorValidator.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Hospital_Management/Application/Validators/DoctorValidator.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Hospital_Management/Controllers/AdminDepartmentController.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Hospital_Management/Controllers/AdminDepartmentController.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Hospital_Management/Controllers/AppointmentController.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Hospital_Management/Controllers/AppointmentController.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Hospital_Management/Controllers/DoctorAppointmentController.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Hospital_Management/Controllers/DoctorAppointmentController.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Hospital_Management/Domain/Entities/Doctor.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Hospital_Management/Domain/Entities/Doctor.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Hospital_Management/Infrastructure/Data/DbSeeder.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Hospital_Management/Infrastructure/Data/DbSeeder.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Hospital_Management/Infrastructure/Data/HospitalDbContext.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Hospital_Management/Infrastructure/Data/HospitalDbContext.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Hospital_Management/Infrastructure/Repositories/DoctorRepository.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Hospital_Management/Infrastructure/Repositories/DoctorRepository.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Hospital_Management/Migrations/HospitalDbContextModelSnapshot.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Hospital_Management/Migrations/HospitalDbContextModelSnapshot.cs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -32,37 +42,40 @@
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
+  <component name="HighlightingSettingsPerFile">
+    <setting file="file:///usr/local/share/dotnet/sdk/8.0.417/Sdks/Microsoft.NET.Sdk/analyzers/build/config/analysislevel_8_default.globalconfig" root0="FORCE_HIGHLIGHTING" />
+  </component>
   <component name="McpProjectServerCommands">
     <commands />
     <urls />
   </component>
-  <component name="ProjectColorInfo"><![CDATA[{
-  "associatedIndex": 5
-}]]></component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 5
+}</component>
   <component name="ProjectId" id="39ViGxwQo6k3MzKoc3r0ZzdbmdK" />
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    ".NET Launch Settings Profile.Hospital_Management: http.executor": "Run",
-    ".NET Launch Settings Profile.Hospital_Management: https.executor": "Run",
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "RunOnceActivity.MCP Project settings loaded": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
-    "git-widget-placeholder": "main",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "vue.rearranger.settings.migration": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;.NET Launch Settings Profile.Hospital_Management: http.executor&quot;: &quot;Run&quot;,
+    &quot;.NET Launch Settings Profile.Hospital_Management: https.executor&quot;: &quot;Run&quot;,
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.MCP Project settings loaded&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
-}]]></component>
+}</component>
   <component name="RunManager" selected=".NET Launch Settings Profile.Hospital_Management: https">
     <configuration name="Hospital_Management: http" type="LaunchSettings" factoryName=".NET Launch Settings Profile">
       <option name="LAUNCH_PROFILE_PROJECT_FILE_PATH" value="$PROJECT_DIR$/Hospital_Management/Hospital_Management.csproj" />
@@ -104,7 +117,8 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1770787557394</updated>
-      <workItem from="1770787561025" duration="16783000" />
+      <workItem from="1770787561025" duration="20108000" />
+      <workItem from="1770816402977" duration="2983000" />
     </task>
     <servers />
   </component>
