@@ -10,23 +10,7 @@
   <component name="ChangeListManager">
     <list default="true" id="89645fb5-c3fe-4507-9ebe-45cb0bf16fe3" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/.idea.Hospital_Management/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.Hospital_Management/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Hospital_Management/Application/DTOs/CreateDoctorRequestDto.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Hospital_Management/Application/DTOs/CreateDoctorRequestDto.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Hospital_Management/Application/DTOs/RegisterRequestDto.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Hospital_Management/Application/DTOs/RegisterRequestDto.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Hospital_Management/Application/Interfaces/Repositories/IDoctorRepository.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Hospital_Management/Application/Interfaces/Repositories/IDoctorRepository.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Hospital_Management/Application/Mappers/DoctorMapper.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Hospital_Management/Application/Mappers/DoctorMapper.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Hospital_Management/Application/Services/AuthService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Hospital_Management/Application/Services/AuthService.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Hospital_Management/Application/Services/DoctorService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Hospital_Management/Application/Services/DoctorService.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Hospital_Management/Application/Services/ExcelService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Hospital_Management/Application/Services/ExcelService.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Hospital_Management/Application/Validators/AuthValidator.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Hospital_Management/Application/Validators/AuthValidator.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Hospital_Management/Application/Validators/DoctorValidator.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Hospital_Management/Application/Validators/DoctorValidator.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Hospital_Management/Controllers/AdminDepartmentController.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Hospital_Management/Controllers/AdminDepartmentController.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Hospital_Management/Controllers/AppointmentController.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Hospital_Management/Controllers/AppointmentController.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Hospital_Management/Controllers/DoctorAppointmentController.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Hospital_Management/Controllers/DoctorAppointmentController.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Hospital_Management/Domain/Entities/Doctor.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Hospital_Management/Domain/Entities/Doctor.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Hospital_Management/Infrastructure/Data/DbSeeder.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Hospital_Management/Infrastructure/Data/DbSeeder.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Hospital_Management/Infrastructure/Data/HospitalDbContext.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Hospital_Management/Infrastructure/Data/HospitalDbContext.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Hospital_Management/Infrastructure/Repositories/DoctorRepository.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Hospital_Management/Infrastructure/Repositories/DoctorRepository.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Hospital_Management/Migrations/HospitalDbContextModelSnapshot.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Hospital_Management/Migrations/HospitalDbContextModelSnapshot.cs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -118,7 +102,7 @@
       <option name="presentableId" value="Default" />
       <updated>1770787557394</updated>
       <workItem from="1770787561025" duration="20108000" />
-      <workItem from="1770816402977" duration="2983000" />
+      <workItem from="1770816402977" duration="6298000" />
     </task>
     <servers />
   </component>

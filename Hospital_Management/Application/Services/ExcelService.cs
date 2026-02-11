@@ -82,13 +82,15 @@ public class ExcelService : IExcelService
                 
                 try
                 {
-                    var name = worksheet.Cells[row, 1].Value;
-                    var email = worksheet.Cells[row, 2].Value;
-                    var password = worksheet.Cells[row, 3].Value;
-                    var specialization = worksheet.Cells[row, 4].Value;
-                    var departmentName = worksheet.Cells[row, 5].Value;
+                    var name = worksheet.Cells[row, 1].Value?.ToString()?.Trim();
+                    var email = worksheet.Cells[row, 2].Value?.ToString()?.Trim();
+                    var password = worksheet.Cells[row, 3].Value?.ToString()?.Trim();
+                    var specialization = worksheet.Cells[row, 4].Value?.ToString()?.Trim();
+                    var departmentName = worksheet.Cells[row, 5].Value?.ToString()?.Trim();
 
-                    if (name == null || email == null || password == null || specialization == null || departmentName == null)
+                    if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(email) ||
+                        string.IsNullOrWhiteSpace(password) || string.IsNullOrWhiteSpace(specialization) ||
+                        string.IsNullOrWhiteSpace(departmentName))
                     {
                         errors.Add($"Row {row}: Missing required fields");
                         continue;
@@ -96,24 +98,17 @@ public class ExcelService : IExcelService
 
                     var doctorDto = new CreateDoctorRequestDto
                     {
-                        Name = name.ToString(),
-                        Email = email.ToString(),
-                        Password = password.ToString(),
-                        Specialization = specialization.ToString(),
+                        Name = name,
+                        Email = email,
+                        Password = password,
+                        Specialization = specialization,
                         DepartmentId = Guid.Empty
                     };
-
-                    var validationResult = DoctorValidator.ValidateCreate(doctorDto);
-                    if (!validationResult.IsValid)
-                    {
-                        errors.Add($"Row {row}: {validationResult.ErrorMessage}");
-                        continue;
-                    }
 
                     Domain.Entities.Department department;
                     try
                     {
-                        department = await _departmentRepository.GetByNameAsync(departmentName.ToString());
+                        department = await _departmentRepository.GetByNameAsync(departmentName);
                     }
                     catch (KeyNotFoundException)
                     {
@@ -122,6 +117,13 @@ public class ExcelService : IExcelService
                     }
 
                     doctorDto.DepartmentId = department.Id;
+
+                    var validationResult = DoctorValidator.ValidateCreate(doctorDto);
+                    if (!validationResult.IsValid)
+                    {
+                        errors.Add($"Row {row}: {validationResult.ErrorMessage}");
+                        continue;
+                    }
 
                     bool emailExists = await _userRepository.EmailExistsAsync(doctorDto.Email);
                     if (emailExists)
